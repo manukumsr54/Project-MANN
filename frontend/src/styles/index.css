@@ -1,0 +1,881 @@
+@import 'tailwindcss';
+@import './tokens.css';
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  html,
+  body {
+    background-color: var(--color-background);
+    color: var(--color-text-primary);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    font-size: var(--text-body);
+  }
+
+  *,
+  *::before,
+  *::after {
+    border-color: var(--border-subtle);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+
+  /* Custom cursor active mode on fine-pointer desktops (preserves native cursor in inputs) */
+  html.mann-custom-cursor-active,
+  html.mann-custom-cursor-active * {
+    cursor: none !important;
+  }
+
+  html.mann-custom-cursor-active input,
+  html.mann-custom-cursor-active textarea,
+  html.mann-custom-cursor-active select,
+  html.mann-custom-cursor-active [contenteditable='true'] {
+    cursor: text !important;
+  }
+}
+
+/* Progressive View Transitions for workspace pane */
+@media (prefers-reduced-motion: no-preference) {
+  ::view-transition-old(mann-workspace) {
+    animation: mannFadeOut 150ms ease-out both;
+  }
+
+  ::view-transition-new(mann-workspace) {
+    animation: mannFadeIn 200ms var(--ease-mann) both;
+  }
+}
+
+@keyframes mannFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes mannFadeOut {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes mannClickRipple {
+  0% {
+    opacity: 0.85;
+    transform: translate(-50%, -50%) scale(0.2);
+  }
+  70% {
+    opacity: 0.34;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+
+@layer components {
+  /**
+   * Main Workspace Canvas: black-dominant dark green with layered radial lighting.
+   */
+  .mann-app-canvas {
+    background-color: color-mix(in srgb, #0f1f17 82%, #0f172a 18%);
+    background-image:
+      radial-gradient(
+        ellipse 60% 38% at 72% -4%,
+        color-mix(in srgb, #062c30 48%, transparent) 0%,
+        transparent 68%
+      ),
+      radial-gradient(
+        ellipse 48% 36% at 12% 18%,
+        color-mix(in srgb, #1e3a2e 38%, transparent) 0%,
+        transparent 72%
+      ),
+      radial-gradient(
+        ellipse 52% 40% at 88% 92%,
+        color-mix(in srgb, #062c30 34%, transparent) 0%,
+        transparent 72%
+      ),
+      linear-gradient(
+        180deg,
+        color-mix(in srgb, #0f1f17 88%, #0f172a 12%) 0%,
+        #0f1f17 44%,
+        color-mix(in srgb, #0f1f17 65%, #0f172a 35%) 100%
+      );
+  }
+
+  /**
+   * Sticky Header Outer Wrapper: subtle top edge vignette so scrolled lines
+   * soften smoothly above the floating glass header capsule.
+   */
+  .mann-header-frame {
+    background: linear-gradient(
+      180deg,
+      color-mix(in srgb, #0f1f17 97%, #0f172a 3%) 0%,
+      color-mix(in srgb, #0f1f17 92%, #0f172a 8%) 18%,
+      color-mix(in srgb, #0f1f17 38%, transparent) 62%,
+      transparent 100%
+    );
+  }
+
+  /**
+   * Floating Smoked-Glass Header Surface (rest & scrolled states).
+   * Solid dark fallback when backdrop-filter is unsupported.
+   */
+  .mann-header-glass {
+    position: relative;
+    border: 1px solid var(--border-glass);
+    background-color: color-mix(in srgb, #0f172a 86%, #0f1f17 14%);
+    background-image: var(--surface-glass-rest);
+    box-shadow: var(--shadow-glass-rest);
+    transition:
+      background-color 240ms var(--ease-mann),
+      border-color 240ms var(--ease-mann),
+      box-shadow 240ms var(--ease-mann),
+      backdrop-filter 240ms var(--ease-mann);
+  }
+
+  .mann-header-glass[data-scrolled='true'] {
+    border-color: var(--border-glass-scrolled);
+    background-color: color-mix(in srgb, #0f172a 94%, #0f1f17 6%);
+    background-image: var(--surface-glass-scrolled);
+    box-shadow: var(--shadow-glass-scrolled);
+  }
+
+  @supports (backdrop-filter: blur(12px)) {
+    .mann-header-glass {
+      background-color: color-mix(in srgb, #0f172a 42%, transparent);
+      -webkit-backdrop-filter: blur(16px) saturate(145%);
+      backdrop-filter: blur(16px) saturate(145%);
+    }
+
+    .mann-header-glass[data-scrolled='true'] {
+      background-color: color-mix(in srgb, #0f172a 64%, transparent);
+      -webkit-backdrop-filter: blur(22px) saturate(165%);
+      backdrop-filter: blur(22px) saturate(165%);
+    }
+  }
+
+  /* Subtle top glass refraction highlight */
+  .mann-header-glass::before {
+    content: '';
+    position: absolute;
+    inset: 0 24px auto 24px;
+    height: 1px;
+    pointer-events: none;
+    background: linear-gradient(
+      90deg,
+      transparent 0%,
+      color-mix(in srgb, #d9faf6 24%, transparent) 38%,
+      color-mix(in srgb, #82ece4 28%, transparent) 62%,
+      transparent 100%
+    );
+    opacity: 0.7;
+  }
+
+  /**
+   * Refined Layered Left Sidebar Panel.
+   */
+  .mann-sidebar-panel {
+    position: relative;
+    border: 1px solid var(--border-subtle);
+    background-color: color-mix(in srgb, #0f1f17 86%, #0f172a 14%);
+    background-image:
+      radial-gradient(
+        ellipse 110% 42% at 15% 0%,
+        color-mix(in srgb, #062c30 56%, transparent) 0%,
+        transparent 74%
+      ),
+      var(--surface-sidebar);
+    box-shadow: var(--shadow-panel-rest);
+  }
+
+  @supports (backdrop-filter: blur(12px)) {
+    .mann-sidebar-panel {
+      background-color: color-mix(in srgb, #0f1f17 72%, transparent);
+      -webkit-backdrop-filter: blur(14px) saturate(130%);
+      backdrop-filter: blur(14px) saturate(130%);
+    }
+  }
+
+  .mann-sidebar-panel::before {
+    content: '';
+    position: absolute;
+    inset: 0 18px auto 18px;
+    height: 1px;
+    pointer-events: none;
+    background: linear-gradient(
+      90deg,
+      transparent 0%,
+      color-mix(in srgb, #82ece4 20%, transparent) 50%,
+      transparent 100%
+    );
+    opacity: 0.6;
+  }
+
+  /**
+   * Fine structural divider using restrained #3E5A3F opacity.
+   */
+  .mann-divider {
+    height: 1px;
+    background-color: var(--divider-hairline);
+  }
+
+  /**
+   * Fluid Typography Helpers
+   */
+  .mann-hero-title {
+    font-size: var(--text-hero);
+    line-height: 1.12;
+    letter-spacing: -0.02em;
+    color: var(--color-text-primary);
+  }
+
+  .mann-section-title {
+    font-size: var(--text-section);
+    line-height: 1.25;
+    letter-spacing: -0.015em;
+    color: var(--color-text-primary);
+  }
+
+  .mann-card-title {
+    font-size: var(--text-card);
+    line-height: 1.35;
+    color: var(--color-text-primary);
+  }
+
+  .mann-label-text {
+    font-size: var(--text-label);
+    line-height: 1.4;
+  }
+
+  /**
+   * Selective Aqua Highlight Text (used sparingly on hero accent wordmark).
+   */
+  .mann-gradient-text {
+    color: var(--color-text-primary);
+    background-image: var(--grad-aqua-text);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  /**
+   * Redesigned Hero Container:
+   * Dark forest base with natural right-aligned canopy photography, directional
+   * dark scrim on the text side, and CSS mask-image edge blending (with fallback).
+   */
+  .mann-hero {
+    position: relative;
+    overflow: hidden;
+    min-height: clamp(248px, 28vh, 300px);
+    border: 1px solid var(--border-subtle);
+    background: linear-gradient(
+      120deg,
+      #0f1f17 0%,
+      color-mix(in srgb, #0f1f17 82%, #062c30 18%) 65%,
+      color-mix(in srgb, #062c30 62%, #0f172a 38%) 100%
+    );
+    box-shadow:
+      inset 0 1px 0 color-mix(in srgb, #d9faf6 8%, transparent),
+      0 20px 44px -24px color-mix(in srgb, #0f172a 95%, transparent);
+  }
+
+  .mann-hero-media {
+    position: absolute;
+    inset: 0;
+    background-image: url('../assets/images/forest-canopy.jpg');
+    background-size: cover;
+    background-position: 68% 42%;
+    background-repeat: no-repeat;
+    opacity: 0.72;
+    pointer-events: none;
+  }
+
+  @supports (mask-image: linear-gradient(to right, transparent, black)) {
+    .mann-hero-media {
+      opacity: 0.86;
+      mask-image:
+        linear-gradient(
+          98deg,
+          transparent 6%,
+          rgba(0, 0, 0, 0.35) 34%,
+          rgba(0, 0, 0, 0.92) 68%,
+          black 100%
+        ),
+        linear-gradient(
+          180deg,
+          black 62%,
+          rgba(0, 0, 0, 0.45) 100%
+        );
+      mask-composite: intersect;
+    }
+  }
+
+  .mann-hero-scrim {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background:
+      radial-gradient(
+        circle at 84% 26%,
+        color-mix(in srgb, #2ed4c7 10%, transparent) 0%,
+        transparent 52%
+      ),
+      linear-gradient(
+        96deg,
+        color-mix(in srgb, #0f1f17 95%, transparent) 0%,
+        color-mix(in srgb, #0f1f17 78%, transparent) 46%,
+        color-mix(in srgb, #062c30 22%, transparent) 100%
+      ),
+      linear-gradient(
+        180deg,
+        transparent 55%,
+        color-mix(in srgb, #0f1f17 68%, transparent) 100%
+      );
+  }
+
+  @media (max-width: 639px) {
+    .mann-hero-scrim {
+      background:
+        linear-gradient(
+          115deg,
+          color-mix(in srgb, #0f1f17 94%, transparent) 0%,
+          color-mix(in srgb, #0f1f17 82%, transparent) 58%,
+          color-mix(in srgb, #062c30 55%, transparent) 100%
+        ),
+        linear-gradient(
+          180deg,
+          transparent 45%,
+          color-mix(in srgb, #0f1f17 75%, transparent) 100%
+        );
+    }
+  }
+
+  /**
+   * Subtle Translucent Strip Surface (used cleanly on Quick Access).
+   */
+  .mann-strip-glass {
+    border: 1px solid var(--border-subtle);
+    background: linear-gradient(
+      100deg,
+      color-mix(in srgb, #0f172a 66%, #0f1f17 34%) 0%,
+      color-mix(in srgb, #062c30 28%, #0f1f17 72%) 58%,
+      color-mix(in srgb, #0f172a 64%, #0f1f17 36%) 100%
+    );
+    box-shadow: inset 0 1px 0 color-mix(in srgb, #d9faf6 6%, transparent);
+  }
+
+  /**
+   * Subtle Lower Dashboard Banner Texture (forest-trail heavily darkened).
+   */
+  .mann-subtle-backdrop {
+    position: relative;
+    overflow: hidden;
+    border: 1px solid var(--border-subtle);
+    background-color: color-mix(in srgb, #0f1f17 92%, #062c30 8%);
+    background-image:
+      linear-gradient(
+        105deg,
+        color-mix(in srgb, #0f1f17 94%, transparent) 0%,
+        color-mix(in srgb, #062c30 88%, transparent) 55%,
+        color-mix(in srgb, #0f172a 94%, transparent) 100%
+      ),
+      url('../assets/images/forest-trail.jpg');
+    background-size: cover;
+    background-position: center 55%;
+    background-repeat: no-repeat;
+    transition:
+      border-color var(--duration-ui) var(--ease-mann),
+      transform var(--duration-ui) var(--ease-mann);
+  }
+
+  .mann-subtle-backdrop:hover {
+    border-color: var(--border-hover-teal);
+    transform: translateY(-1px);
+  }
+
+  /**
+   * Calm Card Surfaces with pseudo-element subtle top sheen and container queries.
+   */
+  .mann-card-container {
+    container-type: inline-size;
+  }
+
+  .mann-surface-primary {
+    position: relative;
+    border: 1px solid var(--border-subtle);
+    background: var(--surface-forest);
+    box-shadow: var(--shadow-card-rest);
+  }
+
+  .mann-surface-midnight {
+    position: relative;
+    border: 1px solid var(--border-subtle);
+    background: var(--surface-midnight);
+    box-shadow: var(--shadow-card-rest);
+  }
+
+  .mann-surface-deep {
+    position: relative;
+    border: 1px solid var(--border-subtle);
+    background: var(--surface-deep-slate);
+    box-shadow: var(--shadow-card-rest);
+  }
+
+  .mann-surface-secondary {
+    position: relative;
+    border: 1px solid var(--border-subtle);
+    background: var(--surface-moss);
+    box-shadow: var(--shadow-card-rest);
+  }
+
+  .mann-surface-primary::before,
+  .mann-surface-midnight::before,
+  .mann-surface-deep::before,
+  .mann-surface-secondary::before {
+    content: '';
+    position: absolute;
+    inset: 0 16px auto 16px;
+    height: 1px;
+    pointer-events: none;
+    background: linear-gradient(
+      90deg,
+      transparent 0%,
+      color-mix(in srgb, #82ece4 22%, transparent) 50%,
+      transparent 100%
+    );
+    opacity: 0.45;
+    transition: opacity var(--duration-ui) var(--ease-mann);
+  }
+
+  .mann-card-interactive {
+    transition:
+      transform var(--duration-ui) var(--ease-mann),
+      border-color var(--duration-ui) var(--ease-mann),
+      box-shadow var(--duration-ui) var(--ease-mann);
+  }
+
+  .mann-card-interactive:hover {
+    transform: translateY(-2px);
+    border-color: var(--border-hover-teal);
+    box-shadow: var(--shadow-card-hover);
+  }
+
+  .mann-card-interactive:hover::before {
+    opacity: 1;
+  }
+
+  .mann-card-interactive:active {
+    transform: translateY(0) scale(0.994);
+  }
+
+  .mann-card-inner {
+    padding: var(--space-sm);
+  }
+
+  .mann-card-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  @container (min-width: 300px) {
+    .mann-card-inner {
+      padding: 1.25rem;
+    }
+  }
+
+  @container (max-width: 240px) {
+    .mann-card-meta {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 6px;
+    }
+  }
+
+  /**
+   * Restrained Icon Frame inside cards and page headers.
+   */
+  .mann-icon-well {
+    border: 1px solid color-mix(in srgb, #3e5a3f 72%, #2ed4c7 28%);
+    background: linear-gradient(
+      145deg,
+      color-mix(in srgb, #062c30 88%, #0b6b6e 12%) 0%,
+      color-mix(in srgb, #0f1f17 85%, #062c30 15%) 100%
+    );
+    transition:
+      transform var(--duration-ui) var(--ease-mann),
+      border-color var(--duration-ui) var(--ease-mann),
+      background var(--duration-ui) var(--ease-mann),
+      color var(--duration-ui) var(--ease-mann);
+  }
+
+  .group:hover .mann-icon-well {
+    transform: scale(1.04);
+    border-color: color-mix(in srgb, #2ed4c7 62%, #3e5a3f 38%);
+    background: linear-gradient(
+      145deg,
+      color-mix(in srgb, #0b6b6e 86%, #0fa3a8 14%) 0%,
+      #062c30 100%
+    );
+  }
+
+  /**
+   * Button System: Primary Teal Gradient + Quiet Dark Secondary + Glass Icon Controls.
+   */
+  .mann-btn-primary {
+    border: 1px solid color-mix(in srgb, #82ece4 38%, transparent);
+    background-image: var(--grad-teal-button);
+    background-size: 150% 150%;
+    background-position: 0% 50%;
+    color: var(--color-background);
+    font-weight: 600;
+    box-shadow: var(--shadow-primary-btn);
+    transition:
+      transform var(--duration-ui) var(--ease-mann),
+      background-position 240ms var(--ease-mann),
+      box-shadow var(--duration-ui) var(--ease-mann),
+      border-color var(--duration-ui) var(--ease-mann);
+  }
+
+  .mann-btn-primary:hover:not(:disabled) {
+    transform: translateY(-1.5px);
+    background-position: 100% 50%;
+    border-color: color-mix(in srgb, #d9faf6 55%, transparent);
+    box-shadow: var(--shadow-primary-btn-hover);
+  }
+
+  .mann-btn-primary:active:not(:disabled) {
+    transform: translateY(0) scale(0.98);
+  }
+
+  .mann-btn-secondary {
+    border: 1px solid var(--border-subtle);
+    background-color: color-mix(in srgb, #1e3a2e 68%, #0f1f17 32%);
+    color: var(--color-text-primary);
+    font-weight: 500;
+    transition:
+      transform var(--duration-ui) var(--ease-mann),
+      background-color var(--duration-ui) var(--ease-mann),
+      border-color var(--duration-ui) var(--ease-mann);
+  }
+
+  .mann-btn-secondary:hover:not(:disabled) {
+    transform: translateY(-1px);
+    border-color: var(--border-hover-teal);
+    background-color: color-mix(in srgb, #0b6b6e 48%, #1e3a2e 52%);
+  }
+
+  .mann-btn-secondary:active:not(:disabled) {
+    transform: translateY(0) scale(0.98);
+  }
+
+  .mann-icon-btn {
+    border: 1px solid transparent;
+    background-color: transparent;
+    color: var(--color-text-secondary);
+    transition:
+      background-color var(--duration-ui) var(--ease-mann),
+      border-color var(--duration-ui) var(--ease-mann),
+      color var(--duration-ui) var(--ease-mann),
+      transform var(--duration-ui) var(--ease-mann);
+  }
+
+  .mann-icon-btn:hover {
+    background-color: color-mix(in srgb, #1e3a2e 55%, color-mix(in srgb, #062c30 45%, transparent));
+    border-color: var(--border-glass);
+    color: var(--color-text-primary);
+  }
+
+  .mann-icon-btn:active {
+    transform: scale(0.95);
+  }
+
+  .mann-icon-btn-active {
+    background-color: color-mix(in srgb, #0b6b6e 46%, #0f172a 54%);
+    border-color: color-mix(in srgb, #2ed4c7 44%, transparent);
+    color: var(--color-text-primary);
+    box-shadow: inset 0 1px 0 color-mix(in srgb, #82ece4 14%, transparent);
+  }
+
+  /**
+   * Refined Sidebar Navigation Items:
+   * Subtle hover lighting; active item exclusively gets gradient, thin glowing edge,
+   * soft green/cyan indicator, and light inner glow.
+   */
+  .mann-nav-item {
+    border: 1px solid transparent;
+    transition:
+      background var(--duration-ui) var(--ease-mann),
+      border-color var(--duration-ui) var(--ease-mann),
+      color var(--duration-ui) var(--ease-mann),
+      box-shadow var(--duration-ui) var(--ease-mann);
+  }
+
+  .mann-nav-item:hover {
+    background: linear-gradient(
+      95deg,
+      color-mix(in srgb, #1e3a2e 56%, transparent) 0%,
+      color-mix(in srgb, #062c30 28%, transparent) 100%
+    );
+    border-color: color-mix(in srgb, #3e5a3f 45%, transparent);
+    color: var(--color-text-primary);
+  }
+
+  .mann-nav-item-active {
+    border-color: color-mix(in srgb, #2ed4c7 36%, #3e5a3f 64%);
+    background: linear-gradient(
+      95deg,
+      color-mix(in srgb, #0b6b6e 46%, #0f1f17 54%) 0%,
+      color-mix(in srgb, #062c30 42%, #0f172a 58%) 100%
+    );
+    color: var(--color-text-primary);
+    box-shadow:
+      inset 0 1px 0 color-mix(in srgb, #82ece4 14%, transparent),
+      0 6px 18px -12px color-mix(in srgb, #2ed4c7 45%, transparent);
+  }
+
+  /**
+   * Smooth non-blocking page entrance.
+   */
+  .mann-page-enter {
+    animation: mannFadeIn var(--duration-ui) var(--ease-mann) both;
+  }
+
+  /**
+   * Custom Teal Glowing Mouse Cursor (Fine-pointer desktop only).
+   */
+  .mann-cursor {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 9999;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 160ms ease;
+  }
+
+  .mann-cursor[data-visible='true'] {
+    opacity: 1;
+  }
+
+  .mann-cursor-core {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 8px;
+    height: 8px;
+    border-radius: 9999px;
+    background: radial-gradient(
+      circle at 35% 35%,
+      #d9faf6 0%,
+      #82ece4 45%,
+      #2ed4c7 100%
+    );
+    box-shadow: 0 0 8px 1px color-mix(in srgb, #82ece4 58%, transparent);
+    transform: translate(-50%, -50%) scale(1);
+    transition:
+      transform 180ms var(--ease-mann),
+      box-shadow 180ms var(--ease-mann);
+  }
+
+  .mann-cursor-halo {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 22px;
+    height: 22px;
+    border-radius: 9999px;
+    border: 1px solid color-mix(in srgb, #82ece4 26%, transparent);
+    transform: translate(-50%, -50%) scale(1);
+    transition:
+      transform var(--duration-ui) var(--ease-mann),
+      border-color var(--duration-ui) var(--ease-mann);
+  }
+
+  .mann-cursor[data-interactive='true'] .mann-cursor-core {
+    transform: translate(-50%, -50%) scale(1.25);
+    box-shadow: 0 0 12px 2px color-mix(in srgb, #82ece4 75%, transparent);
+  }
+
+  .mann-cursor[data-interactive='true'] .mann-cursor-halo {
+    transform: translate(-50%, -50%) scale(1.38);
+    border-color: color-mix(in srgb, #82ece4 56%, transparent);
+  }
+
+  .mann-cursor[data-pressed='true'] .mann-cursor-core {
+    transform: translate(-50%, -50%) scale(0.76);
+  }
+
+  .mann-cursor[data-pressed='true'] .mann-cursor-halo {
+    transform: translate(-50%, -50%) scale(0.86);
+  }
+
+  /**
+   * Subtle Green / Black Expanding Click Ripple.
+   */
+  .mann-click-ripple {
+    position: fixed;
+    width: 52px;
+    height: 52px;
+    border-radius: 9999px;
+    border: 1.5px solid color-mix(in srgb, #2ed4c7 68%, transparent);
+    background: radial-gradient(
+      circle,
+      color-mix(in srgb, #0f1f17 48%, transparent) 0%,
+      color-mix(in srgb, #0b6b6e 30%, transparent) 52%,
+      color-mix(in srgb, #2ed4c7 10%, transparent) 78%,
+      transparent 100%
+    );
+    pointer-events: none;
+    animation: mannClickRipple 420ms var(--ease-mann) forwards;
+  }
+
+  /**
+   * Spotify-inspired Teal Audio Dock & Progress Bar Styling.
+   */
+  .mann-audio-dock {
+    background-color: color-mix(in srgb, #0f172a 86%, transparent);
+    background-image: var(--surface-glass-scrolled);
+    border-top: 1px solid var(--border-glass);
+  }
+
+  @supports (backdrop-filter: blur(14px)) {
+    .mann-audio-dock {
+      -webkit-backdrop-filter: blur(18px) saturate(150%);
+      backdrop-filter: blur(18px) saturate(150%);
+    }
+  }
+
+  .mann-audio-progress-track {
+    background-color: color-mix(in srgb, #3e5a3f 56%, transparent);
+    border-radius: 9999px;
+    overflow: hidden;
+  }
+
+  .mann-audio-progress-fill {
+    background: var(--grad-teal-button);
+    border-radius: 9999px;
+    transition: width 120ms linear;
+  }
+
+  .mann-range-overlay {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 18px;
+    margin: auto 0;
+    appearance: none;
+    background: transparent;
+    cursor: pointer;
+  }
+
+  .mann-range-overlay::-webkit-slider-thumb {
+    appearance: none;
+    width: 12px;
+    height: 12px;
+    border-radius: 9999px;
+    background: #d9faf6;
+    border: 2px solid #2ed4c7;
+    box-shadow: 0 0 8px color-mix(in srgb, #2ed4c7 65%, transparent);
+    opacity: 0;
+    transition:
+      opacity 150ms var(--ease-mann),
+      transform 150ms var(--ease-mann);
+  }
+
+  .mann-range-overlay:hover::-webkit-slider-thumb,
+  .mann-range-overlay:focus-visible::-webkit-slider-thumb {
+    opacity: 1;
+    transform: scale(1.08);
+  }
+
+  .mann-range-overlay::-moz-range-thumb {
+    width: 12px;
+    height: 12px;
+    border-radius: 9999px;
+    background: #d9faf6;
+    border: 2px solid #2ed4c7;
+    opacity: 0;
+    transition: opacity 150ms var(--ease-mann);
+  }
+
+  .mann-range-overlay:hover::-moz-range-thumb,
+  .mann-range-overlay:focus-visible::-moz-range-thumb {
+    opacity: 1;
+  }
+
+  /**
+   * Shared Form Input Surface (reserved for upcoming interactive modules).
+   */
+  .mann-input {
+    background-color: var(--color-input-bg);
+    color: var(--color-input-text);
+    border: 1px solid var(--color-input-border);
+    border-radius: 0.5rem;
+    padding: 0.5rem 0.75rem;
+    transition:
+      border-color var(--duration-ui) var(--ease-mann),
+      box-shadow var(--duration-ui) var(--ease-mann);
+  }
+
+  .mann-input::placeholder {
+    color: var(--color-input-placeholder);
+  }
+
+  .mann-input:focus {
+    outline: none;
+    border-color: var(--color-input-focus);
+    box-shadow: 0 0 0 3px color-mix(in srgb, #2ed4c7 18%, transparent);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  html.mann-custom-cursor-active,
+  html.mann-custom-cursor-active * {
+    cursor: auto !important;
+  }
+
+  .mann-cursor,
+  .mann-click-ripple {
+    display: none !important;
+  }
+
+  .mann-page-enter {
+    animation: none !important;
+  }
+
+  .mann-header-glass,
+  .mann-card-interactive,
+  .mann-subtle-backdrop,
+  .mann-btn-primary,
+  .mann-btn-secondary,
+  .mann-icon-btn,
+  .mann-icon-well,
+  .mann-nav-item {
+    transition: none !important;
+    transform: none !important;
+  }
+}

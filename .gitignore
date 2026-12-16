@@ -1,0 +1,62 @@
+# Dependencies
+node_modules/
+
+# Production builds & TypeScript incremental artifacts
+dist/
+build/
+*.tsbuildinfo
+
+# Environment files & local secrets
+.env
+.env.local
+.env.*.local
+!.env.example
+
+# Uploaded files & generated local data (preserve empty folder structure)
+data/uploads/*
+!data/uploads/music/
+!data/uploads/artwork/
+!data/uploads/images/
+!data/uploads/documents/
+data/uploads/music/*
+!data/uploads/music/.gitkeep
+data/uploads/artwork/*
+!data/uploads/artwork/.gitkeep
+data/uploads/images/*
+!data/uploads/images/.gitkeep
+data/uploads/documents/*
+!data/uploads/documents/.gitkeep
+
+backend/data/*
+!backend/data/uploads/
+backend/data/uploads/*
+!backend/data/uploads/music/
+!backend/data/uploads/images/
+!backend/data/uploads/documents/
+backend/data/uploads/music/*
+!backend/data/uploads/music/.gitkeep
+backend/data/uploads/images/*
+!backend/data/uploads/images/.gitkeep
+backend/data/uploads/documents/*
+!backend/data/uploads/documents/.gitkeep
+
+# Local SQLite database files
+data/db/
+*.sqlite
+*.sqlite-*
+*.db
+*.db-*
+
+# Logs & temporary files
+logs/
+*.log
+npm-debug.log*
+.vite/
+
+# OS & editor metadata
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json

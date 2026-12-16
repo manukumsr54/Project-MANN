@@ -1,0 +1,153 @@
+/**
+ * MANN Design Tokens (Tailwind CSS v4 @theme + Semantic CSS Variables)
+ *
+ * Official MANN Palette Only:
+ * - Teal:     #062C30, #0B6B6E, #0FA3A8, #2ED4C7, #82ECE4, #D9FAF6
+ * - Forest:   #0F1F17, #1E3A2E, #3E5A3F, #6B7F67, #C7CBB8, #3D4337
+ * - Midnight: #0F172A, #22D3EE, #EDE9FE
+ * - Error:    muted red reserved strictly for operational error states
+ */
+@theme {
+  /* Core Backgrounds & Surfaces */
+  --color-background: #0f1f17;
+  --color-background-alt: #0f172a;
+  --color-background-deep: #062c30;
+  --color-surface: #1e3a2e;
+  --color-surface-secondary: #3d4337;
+
+  /* Actions & Active Indicators */
+  --color-primary: #0fa3a8;
+  --color-primary-hover: #2ed4c7;
+  --color-active: #0b6b6e;
+  --color-accent: #2ed4c7;
+  --color-emphasis: #82ece4;
+  --color-cyan: #22d3ee;
+  --color-highlight-soft: #ede9fe;
+
+  /* Typography */
+  --color-text-primary: #d9faf6;
+  --color-text-secondary: #c7cbb8;
+  --color-text-muted: #6b7f67;
+
+  /* Borders, Dividers & Focus */
+  --color-border: #3e5a3f;
+  --color-focus: #2ed4c7;
+
+  /* Restrained Error Semantics */
+  --color-error: #fca5a5;
+  --color-error-bg: rgba(153, 27, 27, 0.24);
+  --color-error-border: rgba(248, 113, 113, 0.38);
+
+  /* Typography Families */
+  --font-sans:
+    'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
+    'Helvetica Neue', Arial, sans-serif;
+  --font-mono:
+    'JetBrains Mono', 'Cascadia Code', ui-monospace, SFMono-Regular, Menlo,
+    Monaco, Consolas, monospace;
+}
+
+:root {
+  color-scheme: dark;
+
+  /* Spacing & Radius Rhythm */
+  --space-2xs: 8px;
+  --space-xs: 12px;
+  --space-sm: 16px;
+  --space-md: 24px;
+  --space-lg: 32px;
+  --space-xl: 40px;
+
+  /* Fluid Typography Scale */
+  --text-hero: clamp(2.125rem, 1.85rem + 1.15vw, 2.75rem);
+  --text-section: clamp(1.25rem, 1.15rem + 0.35vw, 1.5rem);
+  --text-card: clamp(1rem, 0.96rem + 0.2vw, 1.125rem);
+  --text-body: clamp(0.875rem, 0.85rem + 0.12vw, 0.95rem);
+  --text-label: clamp(0.75rem, 0.73rem + 0.06vw, 0.8125rem);
+
+  /* Input Token Defaults */
+  --color-input-bg: #0f172a;
+  --color-input-text: #d9faf6;
+  --color-input-border: color-mix(in srgb, #3e5a3f 72%, transparent);
+  --color-input-focus: #2ed4c7;
+  --color-input-placeholder: #6b7f67;
+
+  /* Unified Border & Hairline System */
+  --border-subtle: color-mix(in srgb, #3e5a3f 48%, transparent);
+  --border-glass: color-mix(in srgb, #82ece4 14%, #3e5a3f 38%);
+  --border-glass-scrolled: color-mix(in srgb, #2ed4c7 24%, #3e5a3f 52%);
+  --border-hover-teal: color-mix(in srgb, #2ed4c7 46%, #3e5a3f 54%);
+  --divider-hairline: color-mix(in srgb, #3e5a3f 38%, transparent);
+
+  /* Unified Surface Gradients (Black-dominant / Forest / Midnight / Deep Teal) */
+  --surface-glass-rest: linear-gradient(
+    105deg,
+    color-mix(in srgb, #0f172a 58%, transparent) 0%,
+    color-mix(in srgb, #062c30 34%, transparent) 52%,
+    color-mix(in srgb, #0f1f17 62%, transparent) 100%
+  );
+  --surface-glass-scrolled: linear-gradient(
+    105deg,
+    color-mix(in srgb, #0f172a 78%, transparent) 0%,
+    color-mix(in srgb, #062c30 56%, transparent) 52%,
+    color-mix(in srgb, #0f1f17 82%, transparent) 100%
+  );
+  --surface-sidebar: linear-gradient(
+    175deg,
+    color-mix(in srgb, #0f1f17 88%, #062c30 12%) 0%,
+    color-mix(in srgb, #0f1f17 92%, transparent) 55%,
+    color-mix(in srgb, #0f172a 86%, transparent) 100%
+  );
+  --surface-forest: linear-gradient(
+    150deg,
+    color-mix(in srgb, #1e3a2e 78%, #0f1f17 22%) 0%,
+    color-mix(in srgb, #0f1f17 90%, #062c30 10%) 100%
+  );
+  --surface-midnight: linear-gradient(
+    150deg,
+    color-mix(in srgb, #1e3a2e 58%, #0f172a 42%) 0%,
+    color-mix(in srgb, #0f172a 88%, #0f1f17 12%) 100%
+  );
+  --surface-deep-slate: linear-gradient(
+    150deg,
+    color-mix(in srgb, #062c30 68%, #0f1f17 32%) 0%,
+    color-mix(in srgb, #0f172a 78%, #0f1f17 22%) 100%
+  );
+  --surface-moss: linear-gradient(
+    150deg,
+    color-mix(in srgb, #3d4337 46%, #1e3a2e 54%) 0%,
+    color-mix(in srgb, #0f1f17 88%, #1e3a2e 12%) 100%
+  );
+
+  /* Accent Gradients */
+  --grad-teal-button: linear-gradient(135deg, #0fa3a8 0%, #2ed4c7 62%, #82ece4 100%);
+  --grad-aqua-text: linear-gradient(120deg, #d9faf6 20%, #82ece4 75%, #22d3ee 100%);
+
+  /* Unified Shadows & Depth */
+  --shadow-glass-rest:
+    inset 0 1px 0 color-mix(in srgb, #d9faf6 9%, transparent),
+    0 12px 30px -16px color-mix(in srgb, #062c30 75%, transparent);
+  --shadow-glass-scrolled:
+    inset 0 1px 0 color-mix(in srgb, #82ece4 14%, transparent),
+    0 18px 38px -14px color-mix(in srgb, #0f172a 94%, transparent),
+    0 6px 20px -14px color-mix(in srgb, #0fa3a8 26%, transparent);
+  --shadow-panel-rest:
+    inset 0 1px 0 color-mix(in srgb, #d9faf6 6%, transparent),
+    0 16px 36px -22px color-mix(in srgb, #0f172a 92%, transparent);
+  --shadow-card-rest:
+    inset 0 1px 0 color-mix(in srgb, #d9faf6 6%, transparent),
+    0 12px 26px -18px color-mix(in srgb, #0f172a 92%, transparent);
+  --shadow-card-hover:
+    inset 0 1px 0 color-mix(in srgb, #82ece4 16%, transparent),
+    0 18px 34px -18px color-mix(in srgb, #062c30 92%, transparent);
+  --shadow-primary-btn:
+    inset 0 1px 0 color-mix(in srgb, #d9faf6 28%, transparent),
+    0 8px 20px -12px color-mix(in srgb, #0fa3a8 65%, transparent);
+  --shadow-primary-btn-hover:
+    inset 0 1px 0 color-mix(in srgb, #ede9fe 38%, transparent),
+    0 12px 26px -10px color-mix(in srgb, #2ed4c7 55%, transparent);
+
+  /* Consistent Transition Duration & Curve */
+  --duration-ui: 200ms;
+  --ease-mann: cubic-bezier(0.22, 1, 0.36, 1);
+}
